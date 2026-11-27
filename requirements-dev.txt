@@ -1,0 +1,5 @@
+-r collect/requirements.txt
+duckdb==2.0.1
+dbt-core==1.9.11
+dbt-duckdb==1.9.6
+dbt-bigquery==1.9.2

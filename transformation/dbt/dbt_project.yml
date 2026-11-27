@@ -1,0 +1,47 @@
+name: food_label_compliance
+version: "1.0.0"
+config-version: 2
+profile: food_label_compliance
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  landing_dataset: flc_landing
+  llm_prompt_version: v2-grounded
+  may_contain_pattern: "(peut contenir|peut également contenir|traces? éventuelles?|traces? possibles?|fabriqué dans un atelier|may contain|traces? of|produced in a factory|قد يحتوي|قد تحتوي|آثار).*$"
+  non_food_pattern: "(^|[^a-z])(aqua|dimethicone|petrolatum|parfum|sodium laureth|cetearyl|butyrospermum|phenoxyethanol|propylene glycol|glyceryl stearate|cocamidopropyl|paraffinum)([^a-z]|$)"
+  false_friends_pattern: "(sans gluten|gluten free|gluten-free|without gluten|free from gluten|naturellement sans gluten|خال من الغلوتين|خالي من الغلوتين|bez glutenu|sin gluten|malto ?- ?d[eé]?[xk]str[a-zé]*|maltodextrin[a-z]*|beurre de cacao|cocoa butter|lait de coco|coconut milk|crème de coco|coconut cream|noix de coco|coconut|beurre de karité|shea butter|noix de muscade|nutmeg|crème de tartre|cream of tartar|lait d.amande|جوز الهند|زبدة الكاكاو)"
+
+models:
+  food_label_compliance:
+    curated:
+      +schema: flc_curated
+      +materialized: table
+    marts:
+      +schema: flc_marts
+      +materialized: table
+    analyses:
+      +schema: flc_marts
+      +materialized: view
+
+seeds:
+  food_label_compliance:
+    +schema: flc_curated
+    allergens:
+      +column_types:
+        allergen_code: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+    allergen_lexicon:
+      +column_types:
+        allergen_code: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        script: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        pattern: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+
+snapshots:
+  food_label_compliance:
+    +target_schema: flc_snapshots

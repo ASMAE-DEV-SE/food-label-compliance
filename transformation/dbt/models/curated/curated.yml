@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: curated_products
+    description: latest revision of every product sold in Morocco, typed and cleaned
+    columns:
+      - name: code
+        data_tests: [unique, not_null]
+      - name: nutriscore_grade
+        data_tests:
+          - accepted_values:
+              values: ['a', 'b', 'c', 'd', 'e']
+      - name: nova_group
+        data_tests:
+          - accepted_values:
+              values: [1, 2, 3, 4]
+              quote: false
+      - name: quantity_unit
+        data_tests:
+          - accepted_values:
+              values: ['g', 'ml']
+
+  - name: curated_label_texts
+    description: ingredient text prepared for allergen matching, with the LLM translation when available
+    columns:
+      - name: code
+        data_tests: [unique, not_null]
+
+  - name: curated_allergen_checks
+    description: one row per product and allergen that is declared or detected
+    columns:
+      - name: code
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('curated_products')
+              field: code
+      - name: allergen_code
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('allergens')
+              field: allergen_code
+      - name: evidence
+        data_tests:
+          - accepted_values:
+              values: ['text_and_llm', 'text_only', 'llm_only', 'declared_only']
+    data_tests:
+      - unique_combination:
+          columns: ['code', 'allergen_code']

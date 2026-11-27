@@ -1,0 +1,34 @@
+prefix: flc
+
+source:
+  search_url: https://search.openfoodfacts.org/search
+  country_query: 'countries:"en:morocco"'
+  page_size: 200
+  max_hits_per_window: 9000
+  first_run_since: "2012-01-01"
+  request_delay_s: 0.5
+  timeout_s: 60
+  max_retries: 5
+  user_agent: "food-label-compliance/1.0 (data engineering portfolio)"
+
+llm:
+  base_url_env: LLM_BASE_URL
+  model_env: LLM_MODEL
+  api_key_env: LLM_API_KEY
+  default_base_url: http://127.0.0.1:11434/v1
+  default_model: qwen2.5:7b
+  max_calls_per_run: 150
+  max_minutes_per_run: 90
+  timeout_s: 300
+  temperature: 0
+
+landing:
+  bucket_suffix: flc-landing-raw
+  object_prefix: openfoodfacts
+  dataset: flc_landing
+
+datasets:
+  landing: flc_landing
+  curated: flc_curated
+  snapshots: flc_snapshots
+  marts: flc_marts

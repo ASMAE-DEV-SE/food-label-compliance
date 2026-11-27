@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: landing
+    schema: "{{ var('landing_dataset') }}"
+    description: raw tables written by the collect job (append only, one load per run)
+    loaded_at_field: collected_at
+    freshness:
+      warn_after: {count: 2, period: day}
+      error_after: {count: 7, period: day}
+    tables:
+      - name: products
+        description: one row per product revision returned by the Open Food Facts search API for Morocco
+        columns:
+          - name: code
+            data_tests: [not_null]
+          - name: rev
+            data_tests: [not_null]
+      - name: label_enrichment
+        description: ingredient lists normalised to English by an open-weight LLM
+        loaded_at_field: enriched_at
+        freshness: null
+      - name: collect_runs
+        description: audit trail of collect runs, also the incremental watermark
+        loaded_at_field: started_at
+        freshness: null

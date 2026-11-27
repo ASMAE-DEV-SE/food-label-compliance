@@ -1,0 +1,15 @@
+allergen_code,label_fr,label_en,label_ar,allergen_group
+gluten,Céréales contenant du gluten,Cereals containing gluten,الحبوب المحتوية على الغلوتين,cereals
+crustaceans,Crustacés,Crustaceans,القشريات,seafood
+eggs,Œufs,Eggs,البيض,animal
+fish,Poissons,Fish,الأسماك,seafood
+peanuts,Arachides,Peanuts,الفول السوداني,nuts_and_seeds
+soybeans,Soja,Soybeans,الصويا,legumes
+milk,Lait,Milk,الحليب,animal
+nuts,Fruits à coque,Tree nuts,المكسرات,nuts_and_seeds
+celery,Céleri,Celery,الكرفس,vegetables
+mustard,Moutarde,Mustard,الخردل,vegetables
+sesame-seeds,Graines de sésame,Sesame seeds,السمسم,nuts_and_seeds
+sulphur-dioxide-and-sulphites,Anhydride sulfureux et sulfites,Sulphur dioxide and sulphites,الكبريتيت,additives
+lupin,Lupin,Lupin,الترمس,legumes
+molluscs,Mollusques,Molluscs,الرخويات,seafood

@@ -1,0 +1,22 @@
+# airflow - dag food_label_pipeline
+
+dag_id               run_id                                state    execution_date             start_date                        end_date
+food_label_pipeline  scheduled__2026-11-26T00:00:00+00:00  success  2026-11-26T00:00:00+00:00  2026-11-27T01:27:32.301841+00:00  2026-11-27T01:48:45.091041+00:00
+
+dag_id               execution_date             task_id    state    start_date                        end_date
+food_label_pipeline  2026-11-26T00:00:00+00:00  collect    success  2026-11-27T01:27:37.187164+00:00  2026-11-27T01:48:16.505109+00:00
+food_label_pipeline  2026-11-26T00:00:00+00:00  dbt_build  success  2026-11-27T01:48:22.690436+00:00  2026-11-27T01:48:44.453444+00:00
+
+# collect
+2026-11-27 01:27:39,045 INFO collect run 20261127T012739Z-1e45d3: collecting products modified since 2026-11-24T02:35:16+00:00
+2026-11-27 01:27:39,472 INFO collect fetched 1 products, 0 new revisions
+2026-11-27 01:48:16,033 INFO collect enriched 25/25
+2026-11-27 01:48:16,034 INFO collect llm calls: 25, backlog left: 7943
+2026-11-27 01:48:16,086 INFO storage landed 1 rows into collect_runs (/opt/airflow/data/landing-raw/openfoodfacts/collect_runs/dt=2026-11-27/20261127T012739Z-1e45d3.ndjson)
+  "products_fetched": 1,
+
+# dbt_build
+01:48:30  1 of 1 START freshness of landing.products ..................................... [RUN]
+01:48:30  1 of 1 PASS freshness of landing.products ...................................... [PASS in 0.04s]
+01:48:30  Done.
+01:48:43  Done. PASS=69 WARN=0 ERROR=0 SKIP=0 TOTAL=69

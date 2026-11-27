@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: dim_product
+    description: one row per barcode (latest revision)
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+      - name: barcode
+        data_tests: [unique, not_null]
+
+  - name: dim_brand
+    columns:
+      - name: brand_key
+        data_tests: [unique, not_null]
+
+  - name: dim_category
+    columns:
+      - name: category_key
+        data_tests: [unique, not_null]
+
+  - name: dim_allergen
+    description: the 14 regulated allergens (Codex / EU list also used by Moroccan labelling rules)
+    columns:
+      - name: allergen_key
+        data_tests: [unique, not_null]
+      - name: allergen_code
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: fct_product_labels
+    description: "grain: one row per product currently listed for Morocco, with its label quality checks"
+    columns:
+      - name: product_label_id
+        data_tests: [unique, not_null]
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_product'), field: product_key}
+      - name: brand_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_brand'), field: brand_key}
+      - name: category_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_category'), field: category_key}
+      - name: date_key
+        data_tests:
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: nova_group
+        data_tests:
+          - accepted_values: {values: [1, 2, 3, 4], quote: false}
+
+  - name: fct_allergen_checks
+    description: "grain: one row per product and allergen that is declared on the listing or detected in its ingredients"
+    columns:
+      - name: allergen_check_id
+        data_tests: [unique, not_null]
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_product'), field: product_key}
+      - name: allergen_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_allergen'), field: allergen_key}
+      - name: brand_key
+        data_tests:
+          - relationships: {to: ref('dim_brand'), field: brand_key}
+      - name: category_key
+        data_tests:
+          - relationships: {to: ref('dim_category'), field: category_key}
+      - name: evidence
+        data_tests:
+          - accepted_values: {values: ['text_and_llm', 'text_only', 'llm_only', 'declared_only']}

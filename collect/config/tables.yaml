@@ -1,0 +1,66 @@
+tables:
+  - table_id: products
+    description: one row per product revision collected from the Open Food Facts search API (append only)
+    partition_field: collected_at
+    clustering: [code]
+    schema:
+      - {name: code, type: STRING, mode: REQUIRED}
+      - {name: rev, type: INTEGER, mode: REQUIRED}
+      - {name: product_name, type: STRING}
+      - {name: product_name_ar, type: STRING}
+      - {name: brands, type: STRING}
+      - {name: categories, type: STRING}
+      - {name: lang, type: STRING}
+      - {name: quantity, type: STRING}
+      - {name: product_quantity, type: FLOAT}
+      - {name: product_quantity_unit, type: STRING}
+      - {name: ingredients_text, type: STRING}
+      - {name: ingredients_text_fr, type: STRING}
+      - {name: ingredients_text_ar, type: STRING}
+      - {name: allergens, type: STRING}
+      - {name: traces, type: STRING}
+      - {name: additives, type: STRING}
+      - {name: additives_n, type: INTEGER}
+      - {name: nutriscore_grade, type: STRING}
+      - {name: nova_group, type: INTEGER}
+      - {name: completeness, type: FLOAT}
+      - {name: unique_scans_n, type: INTEGER}
+      - {name: stores, type: STRING}
+      - {name: created_at, type: TIMESTAMP}
+      - {name: last_modified_at, type: TIMESTAMP}
+      - {name: ingredients_hash, type: STRING}
+      - {name: run_id, type: STRING, mode: REQUIRED}
+      - {name: collected_at, type: TIMESTAMP, mode: REQUIRED}
+
+  - table_id: label_enrichment
+    description: ingredient lists normalised to English by an open-weight LLM, one row per (code, ingredients_hash)
+    partition_field: enriched_at
+    clustering: [code]
+    schema:
+      - {name: code, type: STRING, mode: REQUIRED}
+      - {name: ingredients_hash, type: STRING, mode: REQUIRED}
+      - {name: source_lang, type: STRING}
+      - {name: ingredients_en, type: STRING}
+      - {name: may_contain_en, type: STRING}
+      - {name: ungrounded_n, type: INTEGER}
+      - {name: prompt_version, type: STRING}
+      - {name: model, type: STRING, mode: REQUIRED}
+      - {name: latency_ms, type: INTEGER}
+      - {name: run_id, type: STRING, mode: REQUIRED}
+      - {name: enriched_at, type: TIMESTAMP, mode: REQUIRED}
+
+  - table_id: collect_runs
+    description: one row per collect run, used as the incremental watermark
+    partition_field: started_at
+    clustering: [status]
+    schema:
+      - {name: run_id, type: STRING, mode: REQUIRED}
+      - {name: started_at, type: TIMESTAMP, mode: REQUIRED}
+      - {name: finished_at, type: TIMESTAMP}
+      - {name: since, type: TIMESTAMP}
+      - {name: watermark, type: TIMESTAMP}
+      - {name: products_fetched, type: INTEGER}
+      - {name: products_new_revision, type: INTEGER}
+      - {name: llm_calls, type: INTEGER}
+      - {name: llm_backlog, type: INTEGER}
+      - {name: status, type: STRING}

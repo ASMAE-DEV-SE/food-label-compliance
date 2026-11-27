@@ -1,0 +1,17 @@
+food_label_compliance:
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('LOCAL_WAREHOUSE', '../../data/warehouse.duckdb') }}"
+      schema: flc_marts
+      threads: 4
+    gcp:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: flc_marts
+      location: "{{ env_var('GCP_REGION', 'europe-west1') }}"
+      threads: 4
+      job_execution_timeout_seconds: 600
+      job_retries: 1

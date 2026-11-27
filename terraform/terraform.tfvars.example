@@ -1,0 +1,7 @@
+project_id      = "my-gcp-project"
+region          = "europe-west1"
+bq_location     = "EU"
+llm_base_url    = "https://my-ollama-endpoint.example.com/v1"
+llm_model       = "qwen2.5:7b"
+max_llm_calls   = 150
+enable_composer = false
