@@ -1,22 +1,52 @@
 # airflow - dag food_label_pipeline
 
 dag_id               run_id                                state    execution_date             start_date                        end_date
-food_label_pipeline  scheduled__2026-11-26T00:00:00+00:00  success  2026-11-26T00:00:00+00:00  2026-11-27T01:27:32.301841+00:00  2026-11-27T01:48:45.091041+00:00
+food_label_pipeline  scheduled__2026-11-26T00:00:00+00:00  success  2026-11-26T00:00:00+00:00  2026-11-27T16:07:23.737887+00:00  2026-11-27T17:38:01.497971+00:00
 
-dag_id               execution_date             task_id    state    start_date                        end_date
-food_label_pipeline  2026-11-26T00:00:00+00:00  collect    success  2026-11-27T01:27:37.187164+00:00  2026-11-27T01:48:16.505109+00:00
-food_label_pipeline  2026-11-26T00:00:00+00:00  dbt_build  success  2026-11-27T01:48:22.690436+00:00  2026-11-27T01:48:44.453444+00:00
+dag_id execution_date task_id state start_date end_date
+food_label_pipeline 2026-11-26T00:00:00+00:00 collect success 2026-11-27T16:07:27.894511+00:00 2026-11-27T17:37:32.284197+00:00
+food_label_pipeline 2026-11-26T00:00:00+00:00 dbt_build success 2026-11-27T17:37:40.536393+00:00 2026-11-27T17:38:00.891105+00:00
 
 # collect
-2026-11-27 01:27:39,045 INFO collect run 20261127T012739Z-1e45d3: collecting products modified since 2026-11-24T02:35:16+00:00
-2026-11-27 01:27:39,472 INFO collect fetched 1 products, 0 new revisions
-2026-11-27 01:48:16,033 INFO collect enriched 25/25
-2026-11-27 01:48:16,034 INFO collect llm calls: 25, backlog left: 7943
-2026-11-27 01:48:16,086 INFO storage landed 1 rows into collect_runs (/opt/airflow/data/landing-raw/openfoodfacts/collect_runs/dt=2026-11-27/20261127T012739Z-1e45d3.ndjson)
+2026-11-27 16:53:33,333 INFO storage landed 25 rows into label_enrichment (/opt/airflow/data/landing-raw/openfoodfacts/label_enrichment/dt=2026-11-27/20261127T160729Z-c0c4ac-002.ndjson)
+2026-11-27 16:53:33,336 INFO collect enriched 50/150
+2026-11-27 17:19:59,245 INFO storage landed 25 rows into label_enrichment (/opt/airflow/data/landing-raw/openfoodfacts/label_enrichment/dt=2026-11-27/20261127T160729Z-c0c4ac-003.ndjson)
+2026-11-27 17:19:59,248 INFO collect enriched 75/150
+2026-11-27 17:37:30,670 INFO collect time budget of 90 min reached, stopping enrichment
+2026-11-27 17:37:30,758 INFO storage landed 21 rows into label_enrichment (/opt/airflow/data/landing-raw/openfoodfacts/label_enrichment/dt=2026-11-27/20261127T160729Z-c0c4ac-004.ndjson)
+2026-11-27 17:37:30,758 INFO collect llm calls: 96, backlog left: 7847
+2026-11-27 17:37:30,824 INFO storage landed 1 rows into collect_runs (/opt/airflow/data/landing-raw/openfoodfacts/collect_runs/dt=2026-11-27/20261127T160729Z-c0c4ac.ndjson)
+{
+  "run_id": "20261127T160729Z-c0c4ac",
+  "started_at": "2026-11-27T16:07:29.204742+00:00",
+  "finished_at": "2026-11-27T17:37:30.759421+00:00",
+  "since": "2026-11-24T02:35:16+00:00",
+  "watermark": "2026-11-24T03:35:16+00:00",
   "products_fetched": 1,
+  "products_new_revision": 0,
+  "llm_calls": 96,
+  "llm_backlog": 7847,
+  "status": "success"
+}
 
 # dbt_build
-01:48:30  1 of 1 START freshness of landing.products ..................................... [RUN]
-01:48:30  1 of 1 PASS freshness of landing.products ...................................... [PASS in 0.04s]
-01:48:30  Done.
-01:48:43  Done. PASS=69 WARN=0 ERROR=0 SKIP=0 TOTAL=69
+17:37:56  62 of 69 PASS relationships_fct_product_labels_date_key__date_key__ref_dim_date_  [PASS in 0.13s]
+17:37:56  61 of 69 PASS relationships_fct_product_labels_category_key__category_key__ref_dim_category_  [PASS in 0.14s]
+17:37:56  65 of 69 START sql view model flc_marts.q2_undeclared_allergens ................ [RUN]
+17:37:56  66 of 69 START sql view model flc_marts.q5_llm_contribution .................... [RUN]
+17:37:56  63 of 69 PASS relationships_fct_product_labels_product_key__product_key__ref_dim_product_  [PASS in 0.14s]
+17:37:56  64 of 69 PASS unique_fct_product_labels_product_label_id ....................... [PASS in 0.11s]
+17:37:56  67 of 69 START sql view model flc_marts.q1_brand_listing_quality ............... [RUN]
+17:37:56  68 of 69 START sql view model flc_marts.q3_arabic_labelling_by_category ........ [RUN]
+17:37:56  66 of 69 OK created sql view model flc_marts.q5_llm_contribution ............... [OK in 0.26s]
+17:37:56  65 of 69 OK created sql view model flc_marts.q2_undeclared_allergens ........... [OK in 0.28s]
+17:37:56  69 of 69 START sql view model flc_marts.q4_processing_profile .................. [RUN]
+17:37:56  67 of 69 OK created sql view model flc_marts.q1_brand_listing_quality .......... [OK in 0.28s]
+17:37:56  68 of 69 OK created sql view model flc_marts.q3_arabic_labelling_by_category ... [OK in 0.29s]
+17:37:56  69 of 69 OK created sql view model flc_marts.q4_processing_profile ............. [OK in 0.13s]
+17:37:56
+17:37:56  Finished running 2 seeds, 1 snapshot, 10 table models, 51 data tests, 5 view models in 0 hours 0 minutes and 6.69 seconds (6.69s).
+17:37:56
+17:37:56  Completed successfully
+17:37:56
+17:37:56  Done. PASS=69 WARN=0 ERROR=0 SKIP=0 TOTAL=69

@@ -97,13 +97,64 @@ Tests : `unique` et `not_null` sur toutes les clés, `relationships` des deux fa
 | `q4_processing_profile` | Quelles familles sont les plus ultra-transformées (NOVA 4) et riches en additifs ? |
 | `q5_llm_contribution` | Que rapporte la traduction du LLM par rapport au lexique, selon la langue de la fiche ? |
 
-Résultats du premier run (novembre 2026) :
+Résultats (novembre 2026) :
 
 - 27 417 fiches collectées, dont 11 964 fiches alimentaires classées ; 6 517 ont une liste d'ingrédients. Score moyen de qualité des fiches : 52,1 sur 100.
-- 899 fiches alimentaires contiennent au moins un allergène absent de la liste déclarée. Les sulfites sont le cas le plus fréquent en proportion (54 % des produits qui en contiennent ne les déclarent pas), le lait en volume (371 produits).
+- 900 fiches alimentaires contiennent au moins un allergène absent de la liste déclarée. Les sulfites sont le cas le plus fréquent en proportion (54 % des produits qui en contiennent ne les déclarent pas), le lait en volume (371 produits).
 - Selon la famille de produits, entre 0 % (compléments alimentaires) et 9,4 % (alimentation infantile) des fiches donnent leurs ingrédients en arabe.
 - Parmi les marques de distributeur, la marque Marjane a 51 fiches, avec un allergène non déclaré dans 25,5 % d'entre elles (par exemple du gluten sur des spaghettis de blé dur et des flocons d'avoine, du lait sur un beurre doux).
-- Sur les 150 premières fiches traduites par le LLM, la traduction a trouvé 69 allergènes que le lexique ne voyait pas, presque tous dans des textes en espagnol, allemand, néerlandais et italien, et aucun sur les textes français. Le contrôle d'ancrage a écarté 64 ingrédients cités sans passage correspondant dans l'étiquette.
+- Sur les 246 fiches traduites par le LLM après deux runs, la traduction a trouvé 105 allergènes que le lexique ne voyait pas, presque tous dans des textes en espagnol (39), allemand (26), néerlandais (19) et italien (8). Sur les textes français et anglais, elle n'apporte rien de plus que le lexique. Le contrôle d'ancrage a écarté 89 ingrédients cités sans passage correspondant dans l'étiquette.
+- Sur les textes en arabe, la traduction n'ajoute que deux allergènes, et ce sont deux erreurs vérifiées à la main : « فول سوداني » (arachide) traduit par *soybeans*, et un œuf ajouté à un yaourt qui n'en contient pas. Le lexique arabe reste donc la référence pour l'arabe, et ces deux cas montrent pourquoi chaque détection garde sa preuve.
+
+## Orchestration
+
+Le DAG `food_label_pipeline` (`transformation/dags/`) tourne chaque jour :
+
+1. `collect` lance la collecte puis l'enrichissement par le LLM dans la limite du budget : la fonction Cloud Run sur GCP (appel HTTP authentifié), ou `collect/main.py` en local ;
+2. `dbt_build` lance `dbt source freshness` puis `dbt build` (seeds, modèles, snapshot et tests dans l'ordre des dépendances).
+
+Une seule exécution à la fois, sans rattrapage des jours passés. Le budget du LLM se règle avec `MAX_LLM_CALLS` et `MAX_LLM_MINUTES`.
+
+## Structure du dépôt
+
+```
+food-label-compliance/
+├── README.md
+├── docker-compose.yml          Airflow local (port 8081), relié à Ollama sur la machine hôte
+├── docker/airflow.Dockerfile   image Airflow avec dbt-duckdb et les dépendances de la collecte
+├── requirements-dev.txt
+├── docs/                       preuve d'exécution du DAG et captures
+├── terraform/                  une seule racine pour la collecte et la transformation
+│   ├── versions.tf, variables.tf, outputs.tf, main.tf
+│   ├── collect.tf              bucket de landing, dataset et tables, fonction, secret du LLM, compte de service
+│   └── transformation.tf       datasets dbt, Cloud Composer (optionnel), envoi du DAG et du projet dbt
+├── collect/
+│   ├── main.py                 point d'entrée : collecte incrémentale puis file d'enrichissement
+│   ├── off_client.py           client Search-a-licious, pagination par curseur de date
+│   ├── llm_enrich.py           prompt, schéma JSON de sortie, contrôle d'ancrage
+│   ├── storage.py              écriture NDJSON (dossier local ou GCS) et chargement (DuckDB ou BigQuery)
+│   └── config/                 pipeline.yaml (filtres, budget, modèle) et tables.yaml (schémas), lus par le code et par Terraform
+└── transformation/
+    ├── dags/food_label_pipeline.py
+    └── dbt/
+        ├── dbt_project.yml, profiles.yml    cibles local (DuckDB) et gcp (BigQuery)
+        ├── models/sources.yml               sources de landing et règles de fraîcheur
+        ├── models/curated/                  3 modèles typés
+        ├── models/marts/                    2 faits et 5 dimensions
+        ├── models/analyses/                 q1 à q5
+        ├── snapshots/snap_product_labels.sql
+        ├── seeds/                           14 allergènes et lexique fr / en / ar
+        ├── macros/                          fonctions compatibles DuckDB et BigQuery, test d'unicité composite
+        └── tests/                           tests singuliers
+```
+
+## Exécution
+
+Run du 27 novembre 2026 dans Airflow (Docker, backend local, Ollama sur la machine hôte) : `collect` en 1 h 30, dont la collecte incrémentale en moins d'une seconde (1 fiche modifiée depuis le run précédent, aucune nouvelle révision) puis 96 traductions par le LLM avant d'atteindre la limite de 90 minutes. Ensuite, `dbt_build` en 20 secondes, 69 modèles, snapshots et tests sur 69. Il reste 7 847 listes d'ingrédients à traduire, traitées au fil des runs quotidiens. Journal complet : [`docs/preuve_execution_airflow.txt`](docs/preuve_execution_airflow.txt).
+
+![DAG vert dans Airflow](docs/airflow_dag_graph.png)
+
+![Historique du DAG](docs/airflow_dag_runs.png)
 
 ## Lancer le projet
 
