@@ -101,7 +101,7 @@ Résultats du premier run (novembre 2026) :
 
 - 27 417 fiches collectées, dont 11 964 fiches alimentaires classées ; 6 517 ont une liste d'ingrédients. Score moyen de qualité des fiches : 52,1 sur 100.
 - 899 fiches alimentaires contiennent au moins un allergène absent de la liste déclarée. Les sulfites sont le cas le plus fréquent en proportion (54 % des produits qui en contiennent ne les déclarent pas), le lait en volume (371 produits).
-- Seules 3 à 8 % des fiches d'une même famille donnent leurs ingrédients en arabe.
+- Selon la famille de produits, entre 0 % (compléments alimentaires) et 9,4 % (alimentation infantile) des fiches donnent leurs ingrédients en arabe.
 - Parmi les marques de distributeur, la marque Marjane a 51 fiches, avec un allergène non déclaré dans 25,5 % d'entre elles (par exemple du gluten sur des spaghettis de blé dur et des flocons d'avoine, du lait sur un beurre doux).
 - Sur les 150 premières fiches traduites par le LLM, la traduction a trouvé 69 allergènes que le lexique ne voyait pas, presque tous dans des textes en espagnol, allemand, néerlandais et italien, et aucun sur les textes français. Le contrôle d'ancrage a écarté 64 ingrédients cités sans passage correspondant dans l'étiquette.
 
