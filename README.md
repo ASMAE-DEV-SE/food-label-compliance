@@ -152,9 +152,35 @@ food-label-compliance/
 
 Run du 27 novembre 2026 dans Airflow (Docker, backend local, Ollama sur la machine hôte) : `collect` en 1 h 30, dont la collecte incrémentale en moins d'une seconde (1 fiche modifiée depuis le run précédent, aucune nouvelle révision) puis 96 traductions par le LLM avant d'atteindre la limite de 90 minutes. Ensuite, `dbt_build` en 20 secondes, 69 modèles, snapshots et tests sur 69. Il reste 7 847 listes d'ingrédients à traduire, traitées au fil des runs quotidiens. Journal complet : [`docs/preuve_execution_airflow.txt`](docs/preuve_execution_airflow.txt).
 
-![DAG vert dans Airflow](docs/airflow_dag_graph.png)
+### Captures d'écran
 
-![Historique du DAG](docs/airflow_dag_runs.png)
+**1. Liste des DAG** : le DAG, sa planification, son dernier run et l'état des tâches récentes.
+
+![Liste des DAG](docs/captures/01_liste_dags.png)
+
+**2. Graphe du run** : `collect` puis `dbt_build`, tous les deux en succès.
+
+![Graphe du run](docs/captures/02_graphe_run.png)
+
+**3. Détails du run** : statut, durée, intervalle de données.
+
+![Détails du run](docs/captures/03_details_run.png)
+
+**4. Diagramme de Gantt** : durée de chaque tâche.
+
+![Gantt](docs/captures/04_gantt.png)
+
+**5. Journal de la tâche `collect`** : collecte incrémentale, traductions par lots de 25, arrêt propre à la limite de 90 minutes et résumé du run.
+
+![Journal collect](docs/captures/05_log_collect.png)
+
+**6. Journal de la tâche `dbt_build`** : fin du `dbt build`, tous les modèles et tests en PASS.
+
+![Journal dbt_build](docs/captures/06_log_dbt_build.png)
+
+**7. Code du DAG** tel qu'Airflow l'a chargé.
+
+![Code du DAG](docs/captures/07_code_dag.png)
 
 ## Lancer le projet
 
